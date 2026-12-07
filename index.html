@@ -7,6 +7,44 @@
 
         <!-- Bootstrap CSS -->
         <link href="./bootstrap-5.0.2-dist/css/bootstrap.min.css" rel="stylesheet">
+        <style>
+            #characterButtonsRow {
+                display: grid;
+                gap: .5rem;
+            }
+
+            #characterButtonsRow button {
+                align-items: center;
+                display: flex;
+                gap: .75rem;
+                min-width: 0;
+                overflow-wrap: anywhere;
+                text-align: left;
+            }
+
+            #characterButtonsRow img {
+                flex-shrink: 0;
+            }
+
+            @media (min-width: 576px) {
+                #characterButtonsRow {
+                    grid-template-columns: repeat(2, minmax(0, 1fr));
+                }
+            }
+
+            #characterButtonsRow.character-grid {
+                display: flex;
+                flex-wrap: wrap;
+            }
+
+            #characterButtonsRow.character-grid button {
+                padding: .25rem;
+            }
+
+            #characterButtonsRow.character-grid span {
+                display: none;
+            }
+        </style>
 
         <title>UmaImageCombine</title>
         <link rel="icon" href="image/favicon.ico" sizes="32x32"><!-- 32×32 -->
@@ -109,15 +147,24 @@
 
         <!-- Modal -->
         <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-            <div class="modal-dialog">
+            <div class="modal-dialog modal-dialog-scrollable">
                 <div class="modal-content">
                     <div class="modal-header">
                         <h5 class="modal-title" id="exampleModalLabel">キャラクター選択</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
+                    <div class="px-3 pt-3">
+                        <label class="form-label" for="characterSearch">キャラクター名で絞り込み</label>
+                        <input type="search" id="characterSearch" class="form-control" aria-controls="characterButtonsRow">
+                        <div class="form-check form-switch mt-2">
+                            <input type="checkbox" id="characterImagesOnly" class="form-check-input" role="switch" aria-controls="characterButtonsRow">
+                            <label class="form-check-label" for="characterImagesOnly">画像のみ</label>
+                        </div>
+                    </div>
                     <div class="modal-body">
+                        <p id="characterSearchEmpty" class="d-none text-muted mb-0" role="status">一致するキャラクターがいません。</p>
                         <div class="container">
-                            <div id="characterButtonsRow" class="row">
+                            <div id="characterButtonsRow">
                                 <button type="button" data-bs-dismiss="modal" class="col-auto btn"><img id="nullImage" src="./image/空白.png" width="50" height="50"/></button>                                
                                 <button type="button" data-bs-dismiss="modal" class="col-auto btn"><img src="./image/chara/アーモンドアイ.png" width="50" height="50"/></button>
                                 <button type="button" data-bs-dismiss="modal" class="col-auto btn"><img src="./image/chara/アイネスフウジン.png" width="50" height="50"/></button>

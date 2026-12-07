@@ -49,15 +49,43 @@ function initImagePosition()
 }
 
 //  画像のパスと画像オブジェクトを登録する
-function setImageArray()
+function setupCharacterButtons()
 {
     let characterButtonsRow = document.querySelector("#characterButtonsRow");
     let characterButtons = characterButtonsRow.querySelectorAll("button");
     for(let button of characterButtons)
     {
-        let image = button.firstChild;
+        const image = button.querySelector("img");
         characterPath_ImageArray[image.src] = image;
+        image.alt = "";
+        const name = document.createElement("span");
+        name.textContent = getCharacterNameFromImagePath(image.src);
+        button.setAttribute("aria-label", name.textContent);
+        button.append(name);
+        button.addEventListener("click", selectCharacter, false);
     }
+}
+
+function normalizeCharacterSearch(text)
+{
+    return text.trim().normalize("NFKC").toLowerCase().replace(/[ぁ-ゖ]/g,
+        character => String.fromCharCode(character.charCodeAt(0) + 0x60));
+}
+
+function filterCharacterButtons()
+{
+    const query = normalizeCharacterSearch(document.querySelector("#characterSearch").value);
+    const buttons = document.querySelectorAll("#characterButtonsRow button");
+    let hasMatch = false;
+
+    for (const button of buttons)
+    {
+        const matches = normalizeCharacterSearch(button.textContent).includes(query);
+        button.classList.toggle("d-none", !matches);
+        hasMatch = hasMatch || matches;
+    }
+
+    document.querySelector("#characterSearchEmpty").classList.toggle("d-none", hasMatch);
 }
 
 //  キャラ選択モーダルボタンを表示をすべてクリアする処理
@@ -291,6 +319,9 @@ function updateButtons()
 function setCharacterPosition(e)
 {
     clickedCharacterSelectButtonId = e.relatedTarget.id;
+    document.querySelector("#characterSearch").value = "";
+    filterCharacterButtons();
+    document.querySelector("#exampleModal .modal-body").scrollTop = 0;
 }
 
 //  キャラ名をキャラ画像のパスから取得する
@@ -311,15 +342,7 @@ function getCharacterNameFromImagePath(imagePath)
 //  キャラが選択された時の処理
 function selectCharacter(e)
 {
-    let imgElement;
-    if(e.target.tagName == "IMG")
-    {
-        imgElement = e.target;
-    }
-    else
-    {
-        imgElement = e.target.firstChild;
-    }
+    const imgElement = e.currentTarget.querySelector("img");
 
     let tagName = clickedCharacterSelectButtonId.replace("button", "");
 
@@ -352,15 +375,12 @@ document.querySelector("#randomButton").addEventListener("click", randomSelect, 
 document.querySelector("#exampleModal").addEventListener("shown.bs.modal", setCharacterPosition, false);
 document.querySelector("#exampleModal").addEventListener("hidden.bs.modal", updateCanvas, false);
 
-let characterButtonsRow = document.querySelector("#characterButtonsRow");
-let characterButtons = characterButtonsRow.querySelectorAll("button");
-for(let button of characterButtons)
+document.querySelector("#characterSearch").addEventListener("input", filterCharacterButtons, false);
+document.querySelector("#characterImagesOnly").addEventListener("change", event =>
 {
-    button.addEventListener("click", selectCharacter, false);
-}
-
-//  画像登録
-setImageArray();
+    document.querySelector("#characterButtonsRow").classList.toggle("character-grid", event.currentTarget.checked);
+});
+setupCharacterButtons();
 
 window.onload = () =>
 {
