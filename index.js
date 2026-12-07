@@ -11,7 +11,7 @@ const defaultImageSize_px = 400;
 let currentCanvasMaxSize_px = 600;
 
 //  画像生サイズモードのフラグ
-let isImageRawSizeMode = false;
+let isImageRawSizeMode = true;
 
 //  現在の行数
 let currentRowCount = 2;
